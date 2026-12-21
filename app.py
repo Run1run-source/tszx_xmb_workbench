@@ -12,7 +12,7 @@ from progress_workflow import build_nodes, progress_counts
 from docx_format_checker import check_docx_format
 from qq_workbench import render_qq_user_page
 from workbench_brand import HOME, LOGO, render_home, render_sidebar, render_workbench_background
-from knowledge_storage import KnowledgeStorageNotConfigured, download_knowledge_file, list_knowledge_files
+from knowledge_storage import KnowledgeStorageNotConfigured, describe_storage_error, download_knowledge_file, list_knowledge_files
 
 
 def extract_document(filename: str, raw: bytes) -> str:
@@ -64,8 +64,8 @@ def load_saved_knowledge() -> tuple[list[dict[str, str]], list[str]]:
         filenames = list_knowledge_files()
     except KnowledgeStorageNotConfigured as error:
         return [], [str(error)]
-    except Exception:
-        return [], ["连接共享资料库失败，请检查管理员和干事应用的 Supabase Secrets 设置。"]
+    except Exception as error:
+        return [], ["连接共享资料库失败：" + describe_storage_error(error)]
 
     for filename in filenames:
         try:

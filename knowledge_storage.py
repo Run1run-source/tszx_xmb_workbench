@@ -69,3 +69,15 @@ def delete_knowledge_file(name: str) -> None:
     safe_name = PurePosixPath(name.replace("\\", "/")).name
     client, bucket = _client_and_bucket()
     client.storage.from_(bucket).remove([safe_name])
+
+
+def describe_storage_error(error: Exception) -> str:
+    """Return a short diagnostic while redacting the configured secret key."""
+    message = str(error).replace("\r", " ").replace("\n", " ")[:500]
+    try:
+        secret = str(st.secrets["knowledge_storage"]["secret_key"]).strip()
+    except (FileNotFoundError, KeyError, TypeError):
+        secret = ""
+    if secret:
+        message = message.replace(secret, "[已隐藏]")
+    return f"{type(error).__name__}: {message or '服务未返回详细说明'}"

@@ -5,7 +5,7 @@ import streamlit as st
 
 from qq_bindings import bot_status, disable_group, groups
 from knowledge_storage import (
-    KnowledgeStorageNotConfigured, delete_knowledge_file, list_knowledge_files, upload_knowledge_file,
+    KnowledgeStorageNotConfigured, delete_knowledge_file, describe_storage_error, list_knowledge_files, upload_knowledge_file,
 )
 
 
@@ -76,8 +76,9 @@ except KnowledgeStorageNotConfigured as error:
     st.error(str(error))
     st.info("请先在管理员应用和干事应用的 Streamlit Cloud Secrets 中填写相同的共享资料库配置。")
     saved_files = None
-except Exception:
+except Exception as error:
     st.error("连接共享资料库失败。请检查 Supabase 地址、密钥和存储桶名称。")
+    st.caption("诊断信息（密钥已隐藏）：" + describe_storage_error(error))
     saved_files = None
 
 if saved_files is not None:
