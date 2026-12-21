@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="统数志协项目部干事工作台">
+  <title>统数志协 · 项目部干事工作台</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="返回统数志协项目部干事工作台首页">
+        <img src="assets/zhixie-logo.jpg" alt="统数志协红色爱心会徽">
+        <span><strong>统数志协</strong><small>项目部 · 干事工作台</small></span>
+      </a>
+      <a class="topbar-link" href="#features">功能概览</a>
+      <a class="topbar-button" href="#" data-backend-link>打开完整工作台</a>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-copy">
+          <span class="eyebrow">统数志协 · 项目部</span>
+          <h1 id="page-title">项目部干事工作台</h1>
+          <p>把群聊讨论、项目书审阅和活动进度跟进放在一个清晰的工作入口里，让每一次志愿活动都更有条理。</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#" data-backend-link>进入完整工作台<span aria-hidden="true">→</span></a>
+            <a class="button button-ghost" href="#features">查看三个功能</a>
+          </div>
+          <p class="hero-note">这是 GitHub Pages 静态入口。真正的 Python / Streamlit 功能需要部署到后端后再从这里打开。</p>
+        </div>
+        <figure class="hero-photo">
+          <img src="assets/activity-desk-accent.jpg" alt="志愿者在活动摊位填写表格">
+          <figcaption>一起把活动准备工作做好</figcaption>
+        </figure>
+      </section>
+
+      <section id="features" class="section" aria-labelledby="features-title">
+        <div class="section-heading">
+          <span class="eyebrow">工作台功能</span>
+          <h2 id="features-title">三个常用入口</h2>
+          <p>页面入口先放在 GitHub Pages 上；部署好 Streamlit 后端后，按钮会跳转到完整工作台。</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">💬</span>
+            <h3>QQ 群聊助手</h3>
+            <p>绑定项目群，发起讨论提醒，按群规辅助监督讨论。</p>
+            <a href="#" data-backend-link>打开功能 <span aria-hidden="true">→</span></a>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">📄</span>
+            <h3>项目书审阅</h3>
+            <p>上传 DOCX，检查字体、行距、标题、编号、空格和模板残留。</p>
+            <a href="#" data-backend-link>打开功能 <span aria-hidden="true">→</span></a>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">📊</span>
+            <h3>项目进度</h3>
+            <p>更新活动节点、记录讨论结果，查看截止日期和项目进度。</p>
+            <a href="#" data-backend-link>打开功能 <span aria-hidden="true">→</span></a>
+          </article>
+        </div>
+      </section>
+
+      <section class="section photo-strip" aria-labelledby="photo-title">
+        <div class="section-heading compact">
+          <span class="eyebrow">志愿服务记录</span>
+          <h2 id="photo-title">把每一次行动留下来</h2>
+        </div>
+        <div class="photo-grid">
+          <img src="assets/activity-community.jpg" alt="志愿者在社区与居民交流">
+          <img src="assets/activity-campus.jpg" alt="志愿者在校园活动现场服务">
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>统数志协 · 项目部</span>
+      <span>© <span id="year"></span></span>
+    </footer>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

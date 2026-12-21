@@ -1,0 +1,9 @@
+.streamlit/secrets.toml
+qq_groups.sqlite3*
+qq_bot.lock
+progress_data.json
+__pycache__/
+.venv/
+*.pyc
+knowledge_base/*
+!knowledge_base/README.md
