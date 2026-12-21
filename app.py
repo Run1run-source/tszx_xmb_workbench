@@ -12,6 +12,7 @@ from progress_workflow import build_nodes, progress_counts
 from docx_format_checker import check_docx_format
 from qq_workbench import render_qq_user_page
 from workbench_brand import HOME, LOGO, render_home, render_sidebar, render_workbench_background
+from knowledge_storage import KnowledgeStorageNotConfigured, download_knowledge_file, list_knowledge_files
 
 
 def extract_document(filename: str, raw: bytes) -> str:
@@ -56,20 +57,24 @@ def read_document(uploaded_file) -> str:
 
 
 def load_saved_knowledge() -> tuple[list[dict[str, str]], list[str]]:
-    """读取知识库文件夹中管理员已保存的资料。"""
-    folder = Path(__file__).resolve().parent / "knowledge_base"
-    folder.mkdir(exist_ok=True)
+    """Read review reference files from the shared private cloud bucket."""
     documents = []
     errors = []
-    for path in sorted(folder.iterdir()):
-        if not path.is_file() or path.suffix.lower() not in {".txt", ".md", ".docx", ".pdf"}:
-            continue
+    try:
+        filenames = list_knowledge_files()
+    except KnowledgeStorageNotConfigured as error:
+        return [], [str(error)]
+    except Exception:
+        return [], ["连接共享资料库失败，请检查管理员和干事应用的 Supabase Secrets 设置。"]
+
+    for filename in filenames:
         try:
-            text = extract_document(path.name, path.read_bytes())
-            documents.extend(knowledge_chunks(text, path.name))
-        except Exception as error:
-            errors.append(f"{path.name}：{error}")
+            text = extract_document(filename, download_knowledge_file(filename))
+            documents.extend(knowledge_chunks(text, filename))
+        except Exception:
+            errors.append(f"{filename}：读取失败，请检查文件是否有效。")
     return documents, errors
+
 def knowledge_chunks(text: str, source: str) -> list[dict[str, str]]:
     """按空行拆分资料，保留来源，供简单检索使用。"""
     paragraphs = [part.strip() for part in text.split("\n") if part.strip()]
@@ -175,10 +180,13 @@ elif page == "项目书审阅":
     knowledge_sources = sorted({item["source"] for item in knowledge})
     if knowledge_sources:
         st.success(f"已自动加载管理员维护的 {len(knowledge_sources)} 份审阅资料：" + "、".join(knowledge_sources))
+    elif knowledge_errors and "共享资料库" in knowledge_errors[0]:
+        st.error(knowledge_errors[0])
     else:
-        st.warning("管理员还没有把审阅规范放入后台资料库。请联系管理员添加资料。")
+        st.warning("共享资料库中还没有审阅规范。请联系管理员上传资料。")
     for message in knowledge_errors:
-        st.error(f"后台资料读取失败：{message}")
+        if not (knowledge_errors and "共享资料库" in knowledge_errors[0] and message == knowledge_errors[0]):
+            st.error(f"后台资料读取失败：{message}")
 
     st.subheader("上传需要审阅的项目书")
     project_file = st.file_uploader(

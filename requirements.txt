@@ -2,3 +2,4 @@ streamlit>=1.68,<2
 python-docx
 pypdf
 websockets>=15,<18
+supabase>=2,<3

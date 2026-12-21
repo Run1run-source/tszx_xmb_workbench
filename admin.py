@@ -4,6 +4,9 @@ from pathlib import Path
 import streamlit as st
 
 from qq_bindings import bot_status, disable_group, groups
+from knowledge_storage import (
+    KnowledgeStorageNotConfigured, delete_knowledge_file, list_knowledge_files, upload_knowledge_file,
+)
 
 
 st.set_page_config(page_title="志协工作台 · 管理员后台", page_icon="⚙️", layout="wide")
@@ -67,37 +70,45 @@ st.divider()
 st.header("后台资料管理")
 st.caption("此处维护的资料会在干事工作台的项目书审阅页面自动读取。")
 
-knowledge_dir = Path(__file__).resolve().parent / "knowledge_base"
-knowledge_dir.mkdir(exist_ok=True)
-admin_files = st.file_uploader(
-    "上传或更新协会规范、模板、优秀案例、常见错误清单",
-    type=["docx", "pdf", "txt", "md"],
-    accept_multiple_files=True,
-    key="admin_knowledge_upload",
-    help="支持 Word（DOCX）、PDF、TXT 和 Markdown。相同文件名会覆盖旧文件。",
-)
-if st.button("保存到后台资料库", type="primary", key="save_admin_knowledge"):
-    saved = 0
-    for uploaded_file in admin_files or []:
-        safe_name = Path(uploaded_file.name).name
-        destination = knowledge_dir / safe_name
-        destination.write_bytes(uploaded_file.getvalue())
-        saved += 1
-    if saved:
-        st.success(f"已保存/更新 {saved} 份资料。以后审阅项目书时会自动使用。")
-    else:
-        st.warning("请先选择至少一个文件。")
+try:
+    saved_files = list_knowledge_files()
+except KnowledgeStorageNotConfigured as error:
+    st.error(str(error))
+    st.info("请先在管理员应用和干事应用的 Streamlit Cloud Secrets 中填写相同的共享资料库配置。")
+    saved_files = None
+except Exception:
+    st.error("连接共享资料库失败。请检查 Supabase 地址、密钥和存储桶名称。")
+    saved_files = None
 
-st.subheader("目前已保存的资料")
-saved_files = sorted(
-    path for path in knowledge_dir.iterdir()
-    if path.is_file() and path.suffix.lower() in {".docx", ".pdf", ".txt", ".md"}
-)
-if not saved_files:
-    st.info("资料库目前是空的。")
-for saved_file in saved_files:
-    row_left, row_right = st.columns([5, 1])
-    row_left.write(saved_file.name)
-    if row_right.button("删除", key=f"delete_knowledge_{saved_file.name}"):
-        saved_file.unlink()
-        st.rerun()
+if saved_files is not None:
+    admin_files = st.file_uploader(
+        "上传或更新协会规范、模板、优秀案例、常见错误清单",
+        type=["docx", "pdf", "txt", "md"],
+        accept_multiple_files=True,
+        key="admin_knowledge_upload",
+        help="支持 Word（DOCX）、PDF、TXT 和 Markdown。相同文件名会覆盖云端旧文件。",
+    )
+    if st.button("保存到共享资料库", type="primary", key="save_admin_knowledge"):
+        try:
+            uploaded = admin_files or []
+            for uploaded_file in uploaded:
+                upload_knowledge_file(uploaded_file.name, uploaded_file.getvalue())
+            if uploaded:
+                st.success(f"已保存/更新 {len(uploaded)} 份资料。干事端会从共享资料库读取。")
+            else:
+                st.warning("请先选择至少一个文件。")
+        except Exception:
+            st.error("保存失败。请检查 Supabase 存储桶、密钥权限和文件大小设置。")
+
+    st.subheader("目前已保存的资料")
+    if not saved_files:
+        st.info("共享资料库目前是空的。")
+    for saved_file in saved_files:
+        row_left, row_right = st.columns([5, 1])
+        row_left.write(saved_file)
+        if row_right.button("删除", key=f"delete_knowledge_{saved_file}"):
+            try:
+                delete_knowledge_file(saved_file)
+                st.rerun()
+            except Exception:
+                st.error("删除失败，请稍后重试或检查存储服务设置。")
